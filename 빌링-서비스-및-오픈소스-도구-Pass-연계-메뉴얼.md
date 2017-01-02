@@ -72,7 +72,8 @@ Configuration of the images is driven by the [kpm.yml.erb](https://github.com/ki
 Local Development
 =================
 
-It becomes fairly easy to start Kill Bill locally on your laptop. For example let's start 2 containers, one with a MySQL database and another one with a Kill Bill server version `0.16.7` (adjust it with the version of your choice).
+아마존 RDS 대신 mysql 서버를 container 로 띄우고, RDS 라고 가정하도록 한다.
+Kill Bill server version `0.16.7` 과 mysql container 로 배포 테스트를 진행하도록 한다.
 
 1. Start the mysql container:
 
@@ -81,11 +82,13 @@ It becomes fairly easy to start Kill Bill locally on your laptop. For example le
   ```
 
 2. Configure the database:
-  First, modify the database to make sure it is using the `ROW` `binlog_format`:
+
+  데이터베이스의 `binlog_format` 을 `Row` 로 설정하도록 한다.
+
   ```
   echo "set global binlog_format = 'ROW'" | docker exec -i db mysql -h localhost -uroot -proot
   ```
-  And then add the DDLs:
+  DDLs 를 추가한다.:
 
   * Kill Bill [DDL](http://docs.killbill.io/0.16/ddl.sql)
 
@@ -99,9 +102,7 @@ It becomes fairly easy to start Kill Bill locally on your laptop. For example le
 
     ```curl -s https://raw.githubusercontent.com/killbill/killbill-stripe-plugin/master/db/ddl.sql | docker exec -i db mysql -h localhost -uroot -proot -D killbill```
 
-    Note that the `-e MYSQL_DATABASE=killbill` argument to `docker run` above took care of creating the `killbill` database for us. When deploying to a production scenario, you'll need to do that step explicitly.
-
-3. Start the killbill container with the two plugins `analytics` and `stripe`:
+3. `analytics` and `stripe` 플러그인을 포함하여 킬빌 container 를 생성한다.:
 
   ```
 docker run -tid \
@@ -131,7 +132,7 @@ curl -v \
      "http://$(docker-machine ip default):8080/1.0/kb/tenants"
   ```
 
-You can also install Kaui in a similar fashion:
+위 과정과 유사하게 Kaui 배포를 진행하도록 한다.:
 
 1. Configure the database:
 
@@ -168,103 +169,4 @@ You can also install Kaui in a similar fashion:
 
 2. More Play time... with KAUI
 
-  You can connnect to KAUI using the url : `http://IP:8989/` where `IP=$(docker-machine ip default)`. You will be able to login as a superadmin using account `admin/password`. From there you can follow our tutorials and documentation.
-
-Tomcat configuration
-====================
-
-### HTTPS
-
-1. Expose port 8443:
-
-  ```
-  docker run -ti -p 8080:8080 -p 8443:8443 killbill/killbill:0.18.1
-  ```
-
-2. Import your SSL certificate (see [docs](https://tomcat.apache.org/tomcat-7.0-doc/ssl-howto.html)). For testing, you can just create a self-signed certificate:
-
-  ```
-  sudo apt-get update
-  sudo apt-get install ssl-cert
-  sudo usermod -a -G ssl-cert tomcat7
-  ```
-
-3. Update Tomcat's configuration:
-
-  ```
-  # In /var/lib/tomcat7/conf/server.xml
-  <Connector executor="tomcatThreadPool"
-             port="8443"
-             connectionTimeout="20000"
-             acceptorThreadCount="2"
-             SSLEnabled="true"
-             SSLCertificateFile="/etc/ssl/certs/ssl-cert-snakeoil.pem"
-             SSLCertificateKeyFile="/etc/ssl/private/ssl-cert-snakeoil.key"
-             scheme="https"
-             secure="true" />
-  ```
-
-### X-Forwarded headers support
-
-When `org.killbill.jaxrs.location.full.url=true`, Kill Bill will build location headers using a full URL. In a typical load balancer scneario, which receives traffic on port 8443 and forwards it to port 8080 on the Kill Bill instances (i.e. SSL terminated at the load balancer), you probably want the headers to return something like https://killbill-vip.mycompany.net:8443 instead of http://10.1.2.3:8080.
-
-To do so:
-
-1. Enable the `RemoteIpValve` (make sure to configure correctly at least the `internalProxies` and `trustedProxies` attributes depending on your environment, see the [docs](https://tomcat.apache.org/tomcat-7.0-doc/config/valve.html#Proxies_Support)):
-
-  ```
-  # In /var/lib/tomcat7/conf/server.xml
-  <Valve className="org.apache.catalina.valves.RemoteIpValve"
-         protocolHeader="x-forwarded-proto"
-         portHeader="x-forwarded-port" />
-  ```
-2. Set `org.killbill.jaxrs.location.host=killbill-vip.mycompany.net`
-
-Without any X-Forwarded header, the default Location header will result to something like `http://killbill-vip.mycompany.net:8080`. With `X-Forwarded-For: 10.0.0.0`, `X-Forwarded-Proto: https` and `X-Forwarded-Port: 8443`, the header will become something like `https://killbill-vip.mycompany.net:8443`.
-
-You optionally also want to set `requestAttributesEnabled="true"` to `org.apache.catalina.valves.AccessLogValve`, to log the IP address from the `X-Forwarded-For` header in the access logs.
-
-Build
-=====
-
-To build an image:
-
-    make
-
-To build a specific Kill Bill version:
-
-    make -e VERSION=0.x.y
-
-To build Kaui:
-
-    make -e TARGET=kaui -e VERSION=0.x.y
-
-To build MariaDB:
-
-    make -e TARGET=mariadb -e VERSION=0.x # e.g. 0.16
-
-To debug it:
-
-    make run
-
-
-To cleanup containers and images:
-
-    make clean
-
-
-To run it:
-
-    make run-container
-
-To publish an image:
-
-```
-# Build the image locally
-export TARGET=killbill # or base, kaui
-export VERSION=latest # or 0.16.0
-make -e TARGET=$TARGET -e VERSION=$VERSION
-docker login
-docker push killbill/$TARGET:$VERSION
-docker logout
-```
+  KAUI 는 다음 url 로 접근가능하다. : `http://IP:8989/` where `IP=$(docker-machine ip default)`. 최초 로그인은 `admin/password` 이다.
