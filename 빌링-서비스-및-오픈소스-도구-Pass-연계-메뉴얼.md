@@ -1,18 +1,16 @@
 Docker images for Kill Bill
 ---------------------------
 
-See also our [Docker Compose recipes](https://github.com/killbill/killbill-cloud/tree/master/docker/compose).
-
 Quick start
 ===========
 
-To start Kill Bill 0.18.1:
+Kill Bill 0.18.1 도커 시작하기:
 
 ```
 docker run -ti -p 8080:8080 killbill/killbill:0.18.1
 ```
 
-Use `docker-machine env <name>` or the environment variable `$DOCKER_HOST` to get the ip address of the container.
+도커 컨테이너의 ip 주소를 알아내기 위해서는 `docker-machine env <name>` 또는 환경변수 `$DOCKER_HOST` 를 사용하도록 한다.
 
 Images
 ======
@@ -25,10 +23,10 @@ Images
 * killbill/build: official build environment for all published Kill Bill artifacts (useful for developers)
 
 
-Environment variables
+환경 변수 세팅
 =====================
 
-Shared environment variables:
+공용 환경 변수 일람:
 
   - `KILLBILL_JVM_PERM_SIZE` (default `512m`)
   - `KILLBILL_JVM_MAX_PERM_SIZE` (default `1G`)
@@ -39,7 +37,7 @@ Shared environment variables:
   - `NEXUS_URL` (default `https://oss.sonatype.org`)
   - `NEXUS_REPOSITORY` (default `releases`)
 
-Kill Bill specific environment variables:
+킬빌 컨피그레이션 환경 변수:
 
   - `KILLBILL_CONFIG_DAO_URL` (default `jdbc:h2:file:/var/lib/killbill/killbill;MODE=MYSQL;DB_CLOSE_DELAY=-1;MVCC=true;DB_CLOSE_ON_EXIT=FALSE`)
   - `KILLBILL_CONFIG_DAO_USER` (default `killbill`)
@@ -56,7 +54,7 @@ Kill Bill specific environment variables:
   - `KILLBILL_QUEUE_CREATOR_NAME` (no default is specified, Kill Bill will use the hostname)
   - `KILLBILL_SHIRO_NB_HASH_ITERATIONS` (same default value from KillBill SecurityConfig (200000))
 
-Kaui specific environment variables:
+Kaui 환경 변수:
 
   - `KAUI_KILLBILL_URL` (default `http://127.0.0.1:8080`)
   - `KAUI_KILLBILL_API_KEY` (default `bob`)
@@ -66,7 +64,7 @@ Kaui specific environment variables:
   - `KAUI_CONFIG_DAO_PASSWORD` (default `kaui`)
   - `KAUI_CONFIG_DEMO` (default `false`)
 
-There is a [bug in Sonatype where the sha1 is sometimes wrong](https://issues.sonatype.org/browse/OSSRH-13936). In order to disable sha1 verification, you can start your container using: `KPM_PROPS="--verify-sha1=false"`.
+주의: [bug in Sonatype where the sha1 is sometimes wrong](https://issues.sonatype.org/browse/OSSRH-13936). sha1 verification 를 해제하기 위해서, 도커 컨테이너 시작시 다음의 변수를 넣도록한다.: `KPM_PROPS="--verify-sha1=false"`.
 
 Configuration of the images is driven by the [kpm.yml.erb](https://github.com/killbill/killbill-cloud/blob/master/docker/templates/killbill/latest/kpm.yml.erb) KPM configuration file. Advanced users may need to extend it beyond the plugin properties exposed. To do so, you can create an overlay file as `$KILLBILL_CONFIG/kpm.yml.erb.overlay`: both files will be merged at startup, with the overlay having precedence. Take a look at our [testing](https://github.com/killbill/killbill-cloud/blob/master/docker/templates/killbill/testing/Dockerfile) image for an example.
 
