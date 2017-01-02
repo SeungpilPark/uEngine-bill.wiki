@@ -2,7 +2,7 @@
 
 ![](https://github.com/SeungpilPark/uEngine-bill/blob/master/document/images/wiki/billing-pass.png)
 
-![](https://github.com/SeungpilPark/uEngine-bill/blob/master/document/images/wiki/billing-fake.png)
+![](https://github.com/SeungpilPark/uEngine-bill/blob/master/document/images/wiki/billing-pass-fake.png)
 
 1) 외부 세계에 시스템을 보이지 않아야 하고 프론트 엔드 시스템을 만들거나, 혹은 백엔드 시스템 앞에 리버스 프록시가 있어야한다. PG 로부터 게이트웨이 알림 (예 : IPN / 내부 결제 알림)을 받아 처리해야하는 경우 API Gateway 을 통해 설정하도록 한다.
 
@@ -22,7 +22,7 @@
 
 # 빌링 시스템 Pass 배포 어플리케이션 체크리스트
 
-![](https://github.com/SeungpilPark/uEngine-bill/blob/master/document/images/wiki/billing-error.png)
+![](https://github.com/SeungpilPark/uEngine-bill/blob/master/document/images/wiki/billing-pass-error.png)
 
 1) 업그레이드 배포 전 실행할 수있는 비즈니스 수준 회귀 테스트를 작성하도록 한다.
 
