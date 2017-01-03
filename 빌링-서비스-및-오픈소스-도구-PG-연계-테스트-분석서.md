@@ -22,7 +22,7 @@ PG 를 통해 결제를 하기 위해서 빌링 프레임워크는 크게 두 �
 초기 지불 호출은 지불 명령 및 초기 PaymentTransaction을 작성합니. 그런 다음 사용자는 동일한 지불 (캡처, 환불 등)에 대한 추가 요청을 제출할 수 있으며 각 호출은 동일한 지불에 추가 PaymentTransaction을 부여함으로써 이루어진다. 지불후에 가능한 후속 작업을 추진할 수있는 Status 를 정의해야 하는데, 예를 들어, 상태 AUTH_SUCCESS의 지불에 대해 캡처 호출을 수행 할 수 있지만 AUTH_ERRORED 상태의 지불에 대해서는 이러한 조작을 수행 할 수 없다. 다음 다이어그램은 플러그인 Status 전환에 대한 예시이다.
 
 
-![](https://github.com/SeungpilPark/uEngine-bill/blob/master/document/images/wiki/pg-002.jpg)
+![](https://github.com/SeungpilPark/uEngine-bill/blob/master/document/images/wiki/pg-002.svg)
 
 
 | plugin result                       | payment transaction status | payment state             | description                                                                                             |
